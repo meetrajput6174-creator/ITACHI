@@ -42,6 +42,7 @@ public sealed partial class App
             case "dim": _pit.Dim = !_pit.Dim; break;
             case "review": if (Of("review") is { Leaving: < 0 } c) { c.Dismiss(); Rects(); } else OpenReview(); break;
             case "boot": Boot(); break;
+            case "beyond": Request("open beyondmotion"); break;
             case "talk": if (_online) _ = Send("listen"); else return "the core isn't connected"; break;
             case "type": TypeLine(); break;
             case "stop": CloseAll(false); if (_online) _ = Send("stop"); else _s.Play("warning"); break;

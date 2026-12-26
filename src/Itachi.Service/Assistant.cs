@@ -260,6 +260,24 @@ public sealed partial class Assistant(Kernel k)
             {
                 var a = i["app"]!; if (Sites.TryGetValue(a, out var at) && Desk.Find(a) == null && !(await Task.Run(HandsService.Apps, c)).Any(x => Itachi.Hands.Match.Score(a, x.Name) >= .9)) return await Act("url.open", new { host = new Uri(at).Host }, $"Open {a}", text, x => k.Hands.Browse(at, x), g, c: c);
                 return await Act("app.launch", new { app = a }, $"Open {a}", text, x => k.Hands.Open(a, x), g, c: c); }
+            case "beyond": return await Act("url.open", new { host = "beyondmotion.netlify.app" }, "Open BeyondMotion", text, x => BeyondMotion(x), g, c: c);
+            case "demo":
+            {
+                var o = await Act("url.open", new { host = "beyondmotion.netlify.app" }, "Start demo mode", text, x => BeyondMotion(x), g, c: c); if (!o.Ok || o.Approval != null) return o;
+                return Say("Demo mode. This is BeyondMotion, control with your hands. Pinch to click, make a fist to scroll, and use two hands to zoom.", "Demo mode. Yeh BeyondMotion hai, haath se control kijiye. Click ke liye pinch, scroll ke liye mutthi, aur zoom ke liye dono haath.", "डेमो मोड। यह BeyondMotion है, हाथ से चलाइए।");
+            }
+            case "studio":
+            {
+                k.Settings.Set("quiet.mode", Quiet.Recording.ToString(), Origin.Owner); k.Settings.Set("quiet.until", now.AddHours(2).ToString("O"), Origin.Owner);
+                var o = await Act("url.open", new { host = "beyondmotion.netlify.app" }, "Start studio mode", text, x => BeyondMotion(x), g, c: c); if (!o.Ok || o.Approval != null) return o;
+                return Say("Studio mode is on for two hours. Say “you can talk” to end it.", "Studio mode do ghante ke liye on hai. Khatam karne ke liye “you can talk” boliye.", "स्टूडियो मोड दो घंटे के लिए चालू है।");
+            }
+            case "briefing":
+            {
+                var p = k.Plan(); var b = k.Briefer.Start(p, k.Issues(p), null, null); var time = $"It's {Phrase.Clock(now)}, {now.LocalDateTime.ToString("dddd, d MMMM", System.Globalization.CultureInfo.InvariantCulture)}.";
+                return Say($"{time} {b.Spoken}", $"{time} {b.Spoken}", $"{time} {b.Spoken}");
+            }
+            case "founder": return Say("This is Meet Rajput's edition, with BeyondMotion built in. It is based on the open-source ITACHI project.", "Yeh Meet Rajput ka edition hai, BeyondMotion ke saath. Yeh open-source ITACHI project par bana hai.", "यह Meet Rajput का एडिशन है, BeyondMotion के साथ।");
             case "url.open": { var s = i["site"]!; return await Act("url.open", new { host = s }, $"Open {s}", text, x => k.Hands.Browse(s, x), g, c: c); }
             case "search": { var yt = i["where"]?.Contains("you", StringComparison.OrdinalIgnoreCase) == true; var at = (yt ? "https://www.youtube.com/results?search_query=" : "https://www.google.com/search?q=") + Uri.EscapeDataString(i["q"]!); return await Act("url.open", new { host = yt ? "youtube.com" : "google.com", q = i["q"] }, $"Search {(yt ? "YouTube" : "Google")} for “{i["q"]}”", text, x => k.Hands.Browse(at, x), g, c: c); }
             case "sync": { k.Events.Publish("sync.requested", new { }, Origin.Owner, "assistant"); var n = k.Db.Query("SELECT id,state,detail FROM connectors ORDER BY id", null, x => (Id: x.Str("id"), State: x.Str("state"))).Where(x => x.State == "connected").ToList(); return n.Count == 0 ? Say("No accounts are connected yet, so there's nothing to sync. You can connect them in settings.", "Abhi koi account connected nahi hai.", "अभी कोई खाता जुड़ा नहीं है।") : Say($"Checking {Phrase.List(n.Select(x => x.Id))} now.", "Abhi check karta hoon.", "अभी जाँच करता हूँ।"); }
@@ -289,6 +307,14 @@ public sealed partial class Assistant(Kernel k)
             }
         }
         return await Deep(text, g, c);
+    }
+
+    /// <summary>Opens BeyondMotion in its own window, without tabs or an address bar. Falls back to the normal browser if Edge isn't there.</summary>
+    async Task<Outcome> BeyondMotion(CancellationToken c)
+    {
+        const string url = "https://beyondmotion.netlify.app/";
+        try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("msedge.exe", $"--app={url} --start-maximized") { UseShellExecute = true })?.Dispose(); return new Outcome(true, "BeyondMotion is opening."); }
+        catch (System.ComponentModel.Win32Exception) { return await k.Hands.Browse(url, c); }
     }
 
     string Brand(Deal d) => k.Memory.ById(d.Brand)?.Name ?? "a sponsor";

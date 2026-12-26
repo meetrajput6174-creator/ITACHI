@@ -137,6 +137,11 @@ public static class Router
     {
         ("url.open", @"^(open|go to|launch|visit)\s+(up )?(?<site>(https?://)?[\w-]+(\.[\w-]+)+(/\S*)?)[.!]*$|^(?<site>[\w-]+(\.[\w-]+)+) (kholo|khol do|खोलो)[.!]*$"),
         ("search", @"^(search|google|look up)( (on |in )?(?<where>youtube|google))?( for)?\s+(?<q>.+?)$|^(?<where>youtube|google) (par|pe|पर) (?<q>.+?) (search karo|dhundo|ढूंढो|सर्च करो)$|^(?<q>.+?) (search karo|dhundo|ढूंढो|सर्च करो)$"),
+        ("beyond", @"^(please )?(open|launch|start|run|go to)?( my)? ?beyond ?motion( kholo| khol do| open karo)?[.!]*$"),
+        ("demo", @"^(please )?(start |run |show )?(the )?demo mode( on| chalu karo)?[.!]*$"),
+        ("studio", @"^(please )?(start |open |turn on )?(the )?studio mode( on| chalu karo)?[.!]*$"),
+        ("briefing", @"^(please )?(give me |show me |start )?(the |my )?(mission|daily) briefing[.!]*$"),
+        ("founder", @"^(who (made|built|created) you|who is your (founder|creator|owner)|tumhe kisne banaya)[?.!]*$"),
         ("app.open", @"^(please )?(open|launch|start|run|go to)( up)?( the| my)? (?<app>[\w+.#&' -]{2,40}?)( app| application| please)?[.!]*$|^(?<app>[\wऀ-ॿ+.#&' -]{2,40}?) (khol|kholo|khol do|chalu karo|open karo|open kar do|खोलो|खोल दो|चालू करो|ओपन करो|ओपन कर दो|open करो|open कर दो)[.!]*$"),
         ("knowledge", @"^(tell me about|who (is|was|are)|what (is|are|was)( an?| the)?|explain|define)\s+(?<topic>.+?)[?.!]*$|^(?<topic>.+?) (kaun (hai|the|tha|thi)|kya (hai|hota hai|hoti hai)|ke baare mein batao|ke bare me batao|कौन (है|थे|था|थी)|क्या (है|होता है|होती है)|के बारे में बताओ)[?.!।]*$"),
     }).Select(r => (r.Item1, new Regex(r.Item2.Normalize(), O))).ToArray();

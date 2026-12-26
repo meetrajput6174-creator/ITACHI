@@ -1,7 +1,7 @@
 name: Build installer
 on:
   workflow_dispatch:
-  push: { branches: [main] }
+  push: { branches: [main, meet-edition] }
 permissions: { contents: read }
 jobs:
   installer:
@@ -10,9 +10,6 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-dotnet@v6
         with: { dotnet-version: 10.0.x }
-      - name: Add BeyondMotion
-        shell: bash
-        run: cp -r BeyondMotion-changes/src/. src/
       - name: Download the small voice models
         shell: bash
         run: bash scripts/get-models.sh small
