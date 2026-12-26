@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="1200" height="340" role="img" aria-label="ITACHI, Meet Rajput edition">
+  <rect width="1200" height="340" rx="20" fill="#05070d"/>
+  <g fill="none" stroke="#1e90ff" stroke-linecap="round">
+    <path d="M60 280 C 380 340, 820 -10, 1140 70" stroke-width="3" opacity=".55"/>
+    <path d="M1116 56 L1142 70 L1122 92" stroke-width="3" opacity=".8"/>
+  </g>
+  <g font-family="Segoe UI, Helvetica, Arial, sans-serif" text-anchor="middle">
+    <text x="600" y="155" font-size="96" font-weight="700" letter-spacing="18" fill="#ffffff">ITACHI</text>
+    <text x="600" y="208" font-size="28" letter-spacing="8" fill="#4aa8ff">MEET RAJPUT EDITION</text>
+    <text x="600" y="265" font-size="20" fill="#9aa8bd">Talk to your PC. Control BeyondMotion with your hands.</text>
+  </g>
+</svg>
